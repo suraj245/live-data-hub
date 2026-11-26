@@ -82,10 +82,10 @@ export async function fetchPopularRates(base:string, quotes: string[]): Promise<
 
 
 export async function fetchHistoricalRates(
-  base: string,
-  quote: string,
-  from: string,
-  to: string
+ base: string,
+ quote: string,
+ from: string,
+ to: string
 ): Promise<ExchangeRate[]> {
   const BASE_URL = "https://api.frankfurter.dev/v2";
 

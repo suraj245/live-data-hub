@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import type { CurrencyData } from "@/src/types/currency/Currency";
 import type { ExchangeRate } from "@/src/types/currency/ExchangeRate";
 
-import { fetchLatestRates } from "@/src/app/services/currencyApi";
+import { fetchLatestRates } from "@/src/lib/api/currencyApi";
 
 interface CurrencySearchProps {
   currencies: CurrencyData[];

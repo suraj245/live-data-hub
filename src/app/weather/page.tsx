@@ -1,8 +1,8 @@
 "use client";
 
-import Navbar from "../../components/Navbar";
+import Navbar from "../../components/layout/Navbar";
 import { useState, useEffect } from "react";
-import Footer from "../../components/Footer";
+import Footer from "../../components/layout/Footer";
 
 import WeatherHero from "@/src/components/weather/WeatherHero";
 import WeatherSearch from "@/src/components/weather/WeatherSearch";
@@ -20,10 +20,9 @@ import { Forecast } from "@/src/types/weather/forecast";
 import { GeoLocation } from "@/src/types/weather/GeoLocation";
 import { CurrentWeather } from "@/src/types/weather/weather";
 
-export default function WeatherPage() {
+import fetchWeather from "@/src/lib/api/weatherApi";
 
-  const apiKey =
-    process.env.NEXT_PUBLIC_OPENWEATHER_API_KEY;
+export default function WeatherPage() {
 
   // -----------------------------
   // STATES
@@ -41,8 +40,8 @@ export default function WeatherPage() {
   const [airData, setAirData] =
     useState<AirData | null>(null);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = 
+    useState(true);
 
   const [error, setError] =
     useState("");
@@ -54,131 +53,156 @@ export default function WeatherPage() {
   // FETCH WEATHER
   // -----------------------------
 
+  // async function fetchWeatherData(city: string) {
+
+  //   if (!apiKey) {
+  //     setError("Weather API key is missing.");
+  //     return;
+  //   }
+
+  //   setLoading(true);
+  //   setError("");
+
+  //   try {
+
+  //     // -----------------------------
+  //     // 1. CURRENT WEATHER
+  //     // -----------------------------
+
+  //     const weatherResponse = await fetch(
+  //       `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
+  //         city
+  //       )}&units=metric&appid=${apiKey}`
+  //     );
+
+  //     if (!weatherResponse.ok) {
+
+  //       if (weatherResponse.status === 404) {
+  //         throw new Error(
+  //           `City "${city}" not found. Please try another city.`
+  //         );
+  //       }
+
+  //       throw new Error(
+  //         "Unable to fetch weather data."
+  //       );
+  //     }
+
+  //     const weather: CurrentWeather =
+  //       await weatherResponse.json();
+
+  //     // -----------------------------
+  //     // 2. FORECAST
+  //     // -----------------------------
+
+  //     const forecastResponse = await fetch(
+  //       `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(
+  //         city
+  //       )}&units=metric&appid=${apiKey}`
+  //     );
+
+  //     if (!forecastResponse.ok) {
+  //       throw new Error(
+  //         "Unable to fetch forecast data."
+  //       );
+  //     }
+
+  //     const forecast: Forecast =
+  //       await forecastResponse.json();
+
+  //     // -----------------------------
+  //     // 3. GEOLOCATION
+  //     // -----------------------------
+
+  //     const geoResponse = await fetch(
+  //       `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(
+  //         city
+  //       )}&limit=5&appid=${apiKey}`
+  //     );
+
+  //     const geo: GeoLocation[] =
+  //       await geoResponse.json();
+
+  //     // -----------------------------
+  //     // 4. AIR QUALITY
+  //     // -----------------------------
+
+  //     const airResponse = await fetch(
+  //       `https://api.openweathermap.org/data/2.5/air_pollution?lat=${weather.coord.lat}&lon=${weather.coord.lon}&appid=${apiKey}`
+  //     );
+
+  //     const air: AirData =
+  //       await airResponse.json();
+
+  //     // -----------------------------
+  //     // UPDATE STATES
+  //     // -----------------------------
+
+  //     setWeatherData(weather);
+  //     setForecastData(forecast);
+  //     setGeoData(geo);
+  //     setAirData(air);
+
+  //     setSearchedCity(weather.name);
+
+  //     // -----------------------------
+  //     // SCROLL TO FORECAST
+  //     // -----------------------------
+
+  //     // setTimeout(() => {
+
+  //     //   document
+  //     //     .getElementById("forecast")
+  //     //     ?.scrollIntoView({
+  //     //       behavior: "smooth",
+  //     //       block: "start",
+  //     //     });
+
+  //     // }, 100);
+
+  //   } catch (error) {
+
+  //     console.error(error);
+
+  //     if (error instanceof Error) {
+  //       setError(error.message);
+  //     } else {
+  //       setError(
+  //         "Something went wrong while fetching weather data."
+  //       );
+  //     }
+
+  //   } finally {
+
+  //     setLoading(false);
+
+  //   }
+  // }
+
   async function fetchWeatherData(city: string) {
+  setLoading(true);
+  setError("");
 
-    if (!apiKey) {
-      setError("Weather API key is missing.");
-      return;
+  try {
+    const data = await fetchWeather(city);
+
+    setWeatherData(data.weather);
+    setForecastData(data.forecast);
+    setGeoData(data.geo);
+    setAirData(data.air);
+    setSearchedCity(data.weather.name);
+  } catch (error) {
+    console.error("Weather API Error:", error);
+
+    if (error instanceof Error) {
+      setError(error.message);
+    } else {
+      setError("Something went wrong while fetching weather data.");
     }
-
-    setLoading(true);
-    setError("");
-
-    try {
-
-      // -----------------------------
-      // 1. CURRENT WEATHER
-      // -----------------------------
-
-      const weatherResponse = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
-          city
-        )}&units=metric&appid=${apiKey}`
-      );
-
-      if (!weatherResponse.ok) {
-
-        if (weatherResponse.status === 404) {
-          throw new Error(
-            `City "${city}" not found. Please try another city.`
-          );
-        }
-
-        throw new Error(
-          "Unable to fetch weather data."
-        );
-      }
-
-      const weather: CurrentWeather =
-        await weatherResponse.json();
-
-      // -----------------------------
-      // 2. FORECAST
-      // -----------------------------
-
-      const forecastResponse = await fetch(
-        `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(
-          city
-        )}&units=metric&appid=${apiKey}`
-      );
-
-      if (!forecastResponse.ok) {
-        throw new Error(
-          "Unable to fetch forecast data."
-        );
-      }
-
-      const forecast: Forecast =
-        await forecastResponse.json();
-
-      // -----------------------------
-      // 3. GEOLOCATION
-      // -----------------------------
-
-      const geoResponse = await fetch(
-        `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(
-          city
-        )}&limit=5&appid=${apiKey}`
-      );
-
-      const geo: GeoLocation[] =
-        await geoResponse.json();
-
-      // -----------------------------
-      // 4. AIR QUALITY
-      // -----------------------------
-
-      const airResponse = await fetch(
-        `https://api.openweathermap.org/data/2.5/air_pollution?lat=${weather.coord.lat}&lon=${weather.coord.lon}&appid=${apiKey}`
-      );
-
-      const air: AirData =
-        await airResponse.json();
-
-      // -----------------------------
-      // UPDATE STATES
-      // -----------------------------
-
-      setWeatherData(weather);
-      setForecastData(forecast);
-      setGeoData(geo);
-      setAirData(air);
-
-      setSearchedCity(weather.name);
-
-      // -----------------------------
-      // SCROLL TO FORECAST
-      // -----------------------------
-
-      // setTimeout(() => {
-
-      //   document
-      //     .getElementById("forecast")
-      //     ?.scrollIntoView({
-      //       behavior: "smooth",
-      //       block: "start",
-      //     });
-
-      // }, 100);
-
-    } catch (error) {
-
-      console.error(error);
-
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError(
-          "Something went wrong while fetching weather data."
-        );
-      }
-
-    } finally {
-
-      setLoading(false);
-
-    }
+  } finally {
+    setLoading(false);
   }
+}
 
 const handleSearch = async (city: string) => {
   await fetchWeatherData(city);

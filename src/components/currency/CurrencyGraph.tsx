@@ -80,7 +80,7 @@ import {
   Tooltip,
 } from "recharts";
 
-import { fetchHistoricalRates } from "@/src/app/services/currencyApi";
+import { fetchHistoricalRates } from "@/src/lib/api/currencyApi";
 import type { ExchangeRate } from "@/src/types/currency/ExchangeRate";
 
 type TimeRange = "1M" | "3M" | "6M" | "1Y";

@@ -1,7 +1,17 @@
-'use client';
-import React from "react";
-import Navbar from "../../components/Navbar";
-import { useState, useEffect } from "react";
+
+"use client";
+
+import { useEffect, useState } from "react";
+
+// Layout components
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
+
+// Common components
+import LoadingState from "@/src/components/common/LoadingState";
+import ErrorState from "@/src/components/common/ErrorState";
+
+// Crypto components
 import CryptoHero from "../../components/crypto/CryptoHero";
 import MarketStats from "@/src/components/crypto/MarketStats";
 import CoinCard from "@/src/components/crypto/CoinCard";
@@ -10,76 +20,81 @@ import TrendingCoins from "@/src/components/crypto/TrendingCoins";
 import MarketOverview from "@/src/components/crypto/MarketOverview";
 import CryptoNews from "@/src/components/crypto/CryptoNews";
 import CryptoCTA from "@/src/components/crypto/CryptoCTA";
-import { CryptoCoin } from "@/src/types/crypto";
-import Footer from "../../components/Footer";
 
+// Types and API
+import type { CryptoCoin } from "@/src/types/crypto";
+import fetchCryptoMarkets from "@/src/lib/api/cryptoApi";
 
 export default function CryptoPage() {
+  // Crypto data
   const [cryptoData, setCryptoData] = useState<CryptoCoin[]>([]);
 
+  // Loading and error states
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    async function fetchCrypto() {
-      try {
-        const response = await fetch(
-          "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false",
-        );
+  // Fetch crypto data
+  async function getCryptoData() {
+    try {
+      const data = await fetchCryptoMarkets();
+      setCryptoData(data);
+    } catch (error) {
+      console.error("Crypto API Error:", error);
 
-        const data: CryptoCoin[] = await response.json();
-
-        console.log(data);
-
-        setCryptoData(data);
-      } catch (err) {
-        setError("Failed to fetch crypto data");
-      } finally {
-        setLoading(false);
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Something went wrong!");
       }
+    } finally {
+      setLoading(false);
     }
-
-    fetchCrypto();
-  }, []);
-
-  if (loading) {
-    return <h1>Loading...</h1>;
   }
 
-  if (error) {
-    return <h1>{error}</h1>;
-  }
+  // Call API when component mounts
+useEffect(() => {
+  const getData = async () => {
+    await getCryptoData();
+  };
+
+  getData();
+}, []);
 
   return (
-    <div>
-      <section>
-        <Navbar />
-        <CryptoHero cryptoData={cryptoData}/>
+    <>
+      <Navbar />
 
-        <MarketStats cryptoData={cryptoData} />
+      <main>
+        {loading ? (
+          <LoadingState message="Fetching cryptocurrency market data..." />
+        ) : error ? (
+          <ErrorState message={error} />
+        ) : cryptoData.length === 0 ? (
+          <p className="py-20 text-center text-gray-400">
+            No cryptocurrency data available.
+          </p>
+        ) : (
+          <>
+            <CryptoHero cryptoData={cryptoData} />
 
-        <CoinCard cryptoData={cryptoData} />
+            <MarketStats cryptoData={cryptoData} />
 
-        <TopCoinsTable cryptoData={cryptoData} />
+            <CoinCard cryptoData={cryptoData} />
 
-        <TrendingCoins  />
+            <TopCoinsTable cryptoData={cryptoData} />
 
-        <MarketOverview cryptoData={cryptoData} />
+            <TrendingCoins />
 
-        <CryptoNews cryptoData={cryptoData} />
+            <MarketOverview cryptoData={cryptoData} />
 
-        <CryptoCTA />
-        <Footer />
-      </section>
-    </div>
+            <CryptoNews cryptoData={cryptoData} />
+
+            <CryptoCTA />
+          </>
+        )}
+      </main>
+
+      <Footer />
+    </>
   );
 }
-
-// export default function CryptoPage() {
-//   return(
-//     <>
-//     <p>crypto page</p>
-//     </>
-//   )
-// }

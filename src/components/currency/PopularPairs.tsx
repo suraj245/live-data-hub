@@ -10,7 +10,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 import type { ExchangeRate } from "@/src/types/currency/ExchangeRate";
-import { fetchPopularRates } from "@/src/app/services/currencyApi";
+import { fetchPopularRates } from "@/src/lib/api/currencyApi";
 
 const popularPairs = [
   { base: "USD", quote: "INR" },

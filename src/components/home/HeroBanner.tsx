@@ -1,10 +1,13 @@
+
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
 
 export default function HeroBanner() {
   return (
     <section className="bg-[#0e152f] text-white">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:py-24">
+
         {/* Left Content */}
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-400">
@@ -56,17 +59,18 @@ export default function HeroBanner() {
         </div>
 
         {/* Right Image */}
-        {/* Right Image */}
-        <div className="hidden w-full md:block">
-          <div
-            role="img"
-            aria-label="Live Data Hub analytics illustration"
-            className="aspect-[4/3] w-full h-full rounded-2xl bg-cover bg-none  bg-center bg-no-repeat"
-            style={{
-              backgroundImage: `url('/images/Global-Laptop.png')`,
-            }}
+        <div className="relative mx-auto aspect-[4/3] w-full max-w-[600px]">
+          <Image
+            src="/images/Global-Laptop.png"
+            alt="Live Data Hub analytics illustration showing cryptocurrency, market data and currency exchange"
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-contain"
+            preload
+            fetchPriority="high"
           />
         </div>
+
       </div>
     </section>
   );

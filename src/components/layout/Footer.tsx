@@ -74,11 +74,11 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-blue-400/10 pt-7 text-center sm:flex-row sm:text-left">
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             © {new Date().getFullYear()} Live Data Hub. All rights reserved.
           </p>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             Built with Next.js, React and TypeScript.
           </p>
 

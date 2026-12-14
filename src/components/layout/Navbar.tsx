@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -15,17 +15,50 @@ const navLinks = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+
   const pathname = usePathname();
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Keep navbar visible near the top
+      if (currentScrollY < 80) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY.current + 5) {
+        // Scrolling down
+        setIsVisible(false);
+        setIsOpen(false);
+      } else if (currentScrollY < lastScrollY.current - 5) {
+        // Scrolling up
+        setIsVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-[10px] relative  z-50 mx-[10px] mt-[10px] overflow-hidden rounded-2xl border border-blue-400/20 bg-[#071a36] text-white shadow-xl shadow-blue-950/40">
+    <header
+      className={`fixed left-[10px] right-[10px] top-[10px] z-50 overflow-hidden rounded-2xl border border-blue-400/20 bg-[#071a36] text-white shadow-xl shadow-blue-950/40 transition-transform duration-300 ease-in-out ${
+        isVisible ? "translate-y-0" : "-translate-y-[calc(100%+20px)]"
+      }`}
+    >
       {/* Background Glow */}
       <div className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
 
       <div className="pointer-events-none absolute -bottom-32 -left-20 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
 
-      <nav className="relative z-10 mx-auto max-w-7xl">
-        <div className="flex h-[60px] items-center justify-between ">
+      <nav className="relative z-10 mx-auto max-w-7xl px-5">
+        <div className="flex h-[60px] items-center justify-between">
           {/* Logo */}
           <Link
             href="/"
